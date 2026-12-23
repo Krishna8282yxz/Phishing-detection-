@@ -3,7 +3,7 @@
  * Handles automatic URL scanning, caching, and tab monitoring
  */
 
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = "https://phishing-detection-l75s.onrender.com/";
 const CACHE_EXPIRY_TIME = 24 * 60 * 60 * 1000; // 24 hours
 const RATE_LIMIT_DELAY = 500; // 500ms between requests
 const BATCH_CACHE_KEY = "phishing_scan_cache";
