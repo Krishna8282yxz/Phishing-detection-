@@ -9,3 +9,4 @@ beautifulsoup4>=4.12.2
 tldextract>=4.5.3
 python-whois>=0.8
 xgboost>=1.8.2
+gunicorn
