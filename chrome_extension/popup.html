@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shield — Phishing Detection</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L3 6.5V12C3 16.5 7 20.5 12 22C17 20.5 21 16.5 21 12V6.5L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">Shield</span>
+        </div>
+        <span class="header-badge">ML Powered</span>
+      </header>
+
+      <!-- LOADING STATE -->
+      <div id="loadingState" class="state">
+        <div class="scan-animation">
+          <div class="scan-rings">
+            <div class="scan-ring ring-1"></div>
+            <div class="scan-ring ring-2"></div>
+            <div class="scan-ring ring-3"></div>
+            <div class="scan-core">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L3 6.5V12C3 16.5 7 20.5 12 22C17 20.5 21 16.5 21 12V6.5L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="scan-lines">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+        <div class="loading-messages">
+          <p class="loading-msg active" id="loadMsg0">Analyzing URL structure…</p>
+          <p class="loading-msg" id="loadMsg1">Running ML model…</p>
+          <p class="loading-msg" id="loadMsg2">Checking reputation…</p>
+          <p class="loading-msg" id="loadMsg3">Verifying signals…</p>
+        </div>
+      </div>
+
+      <!-- ERROR STATE -->
+      <div id="errorState" class="state hidden">
+        <div class="error-wrap">
+          <div class="status-icon-wrap error-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="error-title" id="errorMessage">Unable to scan</p>
+          <p class="error-sub" id="errorDetails"></p>
+          <button class="btn-primary" id="retryBtn">Try Again</button>
+        </div>
+      </div>
+
+      <!-- IGNORED STATE -->
+      <div id="ignoredState" class="state hidden">
+        <div class="ignored-wrap">
+          <div class="status-icon-wrap ignored-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="ignored-title">Page not scanned</p>
+          <p class="ignored-sub" id="ignoredReason"></p>
+        </div>
+      </div>
+
+      <!-- RESULT STATE -->
+      <div id="resultState" class="state hidden">
+
+        <!-- HERO STATUS CARD -->
+        <div class="hero-card" id="statusCard">
+          <div class="hero-glow" id="heroGlow"></div>
+          <div class="hero-top">
+            <div class="hero-icon-wrap" id="heroIconWrap">
+              <svg class="hero-icon" id="heroIconLegit" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L3 6.5V12C3 16.5 7 20.5 12 22C17 20.5 21 16.5 21 12V6.5L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="hero-icon hidden" id="heroIconPhish" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L3 6.5V12C3 16.5 7 20.5 12 22C17 20.5 21 16.5 21 12V6.5L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="hero-text">
+              <h2 class="hero-label" id="statusTitle">Legitimate</h2>
+              <p class="hero-domain" id="statusUrl">example.com</p>
+            </div>
+            <div class="hero-confidence" id="heroConfidence">
+              <span class="conf-value" id="confidence">0%</span>
+              <span class="conf-label">confidence</span>
+            </div>
+          </div>
+          <div class="hero-risk-pill" id="riskPill">
+            <span id="riskLevel">Low Risk</span>
+          </div>
+        </div>
+
+        <!-- THREAT SCORE -->
+        <div class="section-card threat-score-card">
+          <div class="section-label">Security Score</div>
+          <div class="threat-score-wrap">
+            <div class="score-gauge-wrap">
+              <svg class="score-gauge" viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="gaugeGradSafe" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#34d399"/>
+                  </linearGradient>
+                  <linearGradient id="gaugeGradMed" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#fbbf24"/>
+                  </linearGradient>
+                  <linearGradient id="gaugeGradDanger" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ef4444"/>
+                    <stop offset="100%" stop-color="#f87171"/>
+                  </linearGradient>
+                </defs>
+                <!-- Background track -->
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+                <!-- Score fill -->
+                <path id="gaugeFill" d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="url(#gaugeGradSafe)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+                <!-- Score text -->
+                <text id="gaugeScore" x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#f1f5f9">0</text>
+              </svg>
+              <div class="gauge-labels">
+                <span>0</span>
+                <span>50</span>
+                <span>100</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <div class="score-meta-item">
+                <span class="score-meta-label">Scan Time</span>
+                <span class="score-meta-value" id="scanTime">0.0s</span>
+              </div>
+              <div class="score-meta-item">
+                <span class="score-meta-label">Verdict</span>
+                <span class="score-meta-value" id="verdictLabel">Safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECURITY SIGNALS -->
+        <div class="section-card">
+          <div class="section-label">Security Signals</div>
+          <div class="signals-grid" id="signalsGrid">
+            <!-- populated by JS -->
+          </div>
+        </div>
+
+        <!-- KEY INDICATORS -->
+        <div class="section-card" id="reasonsSection" style="display:none">
+          <div class="section-label">Key Indicators</div>
+          <div class="indicators-list" id="reasonsList"></div>
+        </div>
+
+        <!-- URL ANALYSIS -->
+        <div class="section-card">
+          <div class="section-label">URL Analysis</div>
+          <div class="url-breakdown" id="urlBreakdown">
+            <!-- populated by JS -->
+          </div>
+          <div class="url-raw" id="urlText" title=""></div>
+        </div>
+
+        <!-- RECENT SCANS -->
+        <div class="section-card" id="recentScansCard">
+          <div class="section-label-row">
+            <div class="section-label">Recent Scans</div>
+            <button class="clear-btn" id="clearHistoryBtn">Clear</button>
+          </div>
+          <div class="recent-scans-list" id="recentScansList"></div>
+        </div>
+
+        <!-- RESCAN BUTTON -->
+        <button class="btn-primary" id="scanAgainBtn">
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14">
+            <path d="M4 12a8 8 0 018-8V2.5M20 12a8 8 0 01-8 8v1.5M4 12H2.5M21.5 12H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M12 4.5L9.5 2M12 4.5L9.5 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Rescan This Page
+        </button>
+
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

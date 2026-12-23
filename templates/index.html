@@ -1,0 +1,612 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phishing URL Detector | Enterprise Security Platform</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Styles -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <button
+      id="themeToggleBtn"
+      class="theme-toggle-btn"
+      type="button"
+      aria-label="Toggle theme"
+    >
+      <i class="bi bi-moon-stars-fill"></i>
+      <span>Dark Mode</span>
+    </button>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-glass sticky-top">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand" href="#">
+          <i class="bi bi-shield-check"></i>
+          <span class="brand-text">PhishGuard</span>
+        </a>
+        <button
+          class="navbar-toggler border-0"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="py-5">
+      <div class="container-fluid px-4">
+        <!-- Hero Section -->
+        <section class="hero-section text-center mb-5">
+          <div class="hero-content">
+            <div class="badge-pulse mb-3">
+              <span class="badge bg-gradient-custom">Advanced AI Security</span>
+            </div>
+            <h1 class="hero-title">
+              <span class="gradient-text">URL Security Analysis</span>
+            </h1>
+            <p class="hero-subtitle">
+              Enterprise-grade phishing detection powered by machine learning.
+              Analyze any URL in milliseconds.
+            </p>
+          </div>
+        </section>
+
+        <!-- Scan Section -->
+        <section class="scan-section mb-5">
+          <div class="glass-card scan-card">
+            <div class="input-wrapper">
+              <div class="input-icon-wrapper">
+                <i class="bi bi-link-45deg"></i>
+              </div>
+              <input
+                type="url"
+                id="urlInput"
+                class="url-input-field"
+                placeholder="Paste URL to scan (e.g., https://example.com)"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <button id="checkBtn" class="btn-scan">
+                <i class="bi bi-search"></i>
+                <span>Scan URL</span>
+              </button>
+            </div>
+            <div class="input-helper">
+              <small
+                ><i class="bi bi-info-circle"></i> Enter any URL to check for
+                phishing, malware, and reputation risks</small
+              >
+            </div>
+          </div>
+        </section>
+
+        <!-- Security Report Dashboard -->
+        <section id="resultSection" class="security-report-section hidden mb-5">
+          <div id="resultCard" class="security-report-dashboard">
+            <!-- Security Status Card (Main) -->
+            <div class="security-status-main">
+              <div class="security-status-content">
+                <!-- Security Icon & Title -->
+                <div class="status-header">
+                  <div class="security-icon-wrapper" id="resultIcon">
+                    <i class="bi bi-shield-check"></i>
+                  </div>
+                  <div class="status-info">
+                    <h2 id="resultTitle" class="security-verdict">Safe</h2>
+                    <p id="resultMessage" class="security-message">
+                      Website appears to be legitimate
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Security Score Display - Animated Circular Progress Meter -->
+                <div class="security-score-section">
+                  <div class="score-circle-container">
+                    <svg
+                      class="progress-meter"
+                      viewBox="0 0 200 200"
+                      width="200"
+                      height="200"
+                    >
+                      <!-- Background circle -->
+                      <circle
+                        cx="100"
+                        cy="100"
+                        r="90"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.1)"
+                        stroke-width="8"
+                      ></circle>
+                      <!-- Progress circle -->
+                      <circle
+                        id="progressCircle"
+                        cx="100"
+                        cy="100"
+                        r="90"
+                        fill="none"
+                        stroke="url(#progressGradient)"
+                        stroke-width="8"
+                        stroke-dasharray="0 565.48"
+                        stroke-linecap="round"
+                        class="progress-fill"
+                      ></circle>
+                      <!-- Gradient definitions -->
+                      <defs>
+                        <linearGradient
+                          id="progressGradient"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop
+                            offset="0%"
+                            id="gradientStart"
+                            stop-color="#10b981"
+                          ></stop>
+                          <stop
+                            offset="100%"
+                            id="gradientEnd"
+                            stop-color="#10b981"
+                          ></stop>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+
+                    <!-- Center score display -->
+                    <div class="score-text">
+                      <span class="score-value" id="securityScore">0</span>
+                      <span class="score-label">%</span>
+                    </div>
+
+                    <!-- Confidence label -->
+                    <div class="confidence-label" id="confidenceLabel">
+                      Analyzing...
+                    </div>
+                  </div>
+
+                  <!-- Metric badges below the circle -->
+                  <div class="score-metrics">
+                    <div class="metric-badge">
+                      <span class="metric-label">Confidence</span>
+                      <span class="metric-value" id="confidenceText">0%</span>
+                    </div>
+                    <div class="metric-badge">
+                      <span class="metric-label">Risk Level</span>
+                      <span class="metric-value" id="riskLevelText">Low</span>
+                    </div>
+                    <div class="metric-badge">
+                      <span class="metric-label">Scan Time</span>
+                      <span class="metric-value" id="scanDurationText"
+                        >0.00s</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- URL Information Card -->
+            <div class="info-card url-info-card">
+              <div class="card-header">
+                <i class="bi bi-link-45deg"></i>
+                <h3>URL Information</h3>
+              </div>
+              <div class="url-display">
+                <input
+                  type="text"
+                  id="resultUrl"
+                  class="url-input"
+                  readonly
+                  value="https://example.com"
+                />
+                <button class="btn-copy" id="copyUrlBtn" title="Copy URL">
+                  <i class="bi bi-clipboard"></i>
+                </button>
+              </div>
+              <div class="url-meta">
+                <span class="url-meta-item">
+                  <i class="bi bi-calendar-event"></i>
+                  <span id="scanTimestamp">Just now</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Threat Summary Card -->
+            <div class="info-card threat-summary-card">
+              <div class="card-header">
+                <i class="bi bi-exclamation-triangle"></i>
+                <h3>Threat Summary</h3>
+              </div>
+              <div class="threat-list" id="threatSummary">
+                <p class="placeholder">Analyzing threats...</p>
+              </div>
+            </div>
+
+            <!-- Recommendations Card -->
+            <div class="info-card recommendations-card">
+              <div class="card-header">
+                <i class="bi bi-lightbulb"></i>
+                <h3>Recommendations</h3>
+              </div>
+              <div class="recommendations-list" id="recommendationsList">
+                <p class="placeholder">Generating recommendations...</p>
+              </div>
+            </div>
+
+            <!-- Analysis Details Card -->
+            <div class="info-card analysis-details-card">
+              <div class="card-header">
+                <i class="bi bi-graph-up"></i>
+                <h3>Analysis Details</h3>
+              </div>
+              <div class="confidence-section">
+                <div class="confidence-header">
+                  <span>Confidence Score</span>
+                  <span id="confidencePercentage" class="confidence-badge"
+                    >0%</span
+                  >
+                </div>
+                <div class="confidence-bar">
+                  <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+                <div class="confidence-scale">
+                  <span>Low</span>
+                  <span>Medium</span>
+                  <span>High</span>
+                </div>
+              </div>
+              <ul id="reasonsList" class="reasons-list">
+                <li class="reason-item skeleton"></li>
+                <li class="reason-item skeleton"></li>
+                <li class="reason-item skeleton"></li>
+              </ul>
+            </div>
+
+            <!-- Reputation Section -->
+            <div class="info-card reputation-card">
+              <div class="card-header">
+                <i class="bi bi-shield-badge"></i>
+                <h3>Reputation Check</h3>
+              </div>
+              <div id="reputationInfo" class="reputation-grid">
+                <div class="reputation-item">
+                  <span class="reputation-label">Harmless Sources</span>
+                  <span class="reputation-value" id="harmlessCount">0</span>
+                </div>
+                <div class="reputation-item">
+                  <span class="reputation-label">Suspicious Sources</span>
+                  <span class="reputation-value" id="suspiciousCount">0</span>
+                </div>
+                <div class="reputation-item">
+                  <span class="reputation-label">Malicious Sources</span>
+                  <span class="reputation-value" id="maliciousCount">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Explainable AI Section - URL Features Analysis -->
+            <div class="info-card explainable-ai-card">
+              <div class="card-header">
+                <i class="bi bi-lightbulb-fill"></i>
+                <h3>Why This Classification?</h3>
+                <p class="card-subtitle">Feature-based analysis of the URL</p>
+              </div>
+              <div class="explainable-ai-grid" id="explainableAIGrid">
+                <!-- Features will be populated here -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Scans Section -->
+        <!-- ...existing code... -->
+
+        <section class="history-section">
+          <div class="history-header-wrapper">
+            <h3 class="history-title">
+              <i class="bi bi-clock-history"></i>
+              Recent Scans
+            </h3>
+
+            <button id="clearHistoryBtn" class="btn-action btn-danger-ghost">
+              <i class="bi bi-trash"></i>
+              <span>Clear All</span>
+            </button>
+          </div>
+
+          <div class="history-toolbar glass-card">
+            <div class="history-search">
+              <i class="bi bi-search"></i>
+              <input
+                id="historySearch"
+                type="search"
+                placeholder="Search URL..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div
+              class="history-filters"
+              role="tablist"
+              aria-label="History filters"
+            >
+              <button class="history-filter active" data-filter="all">
+                All
+              </button>
+              <button class="history-filter" data-filter="safe">Safe</button>
+              <button class="history-filter" data-filter="phishing">
+                Phishing
+              </button>
+            </div>
+
+            <div class="history-sort">
+              <label for="historySort">Sort by</label>
+              <select id="historySort">
+                <option value="newest">Date: Newest</option>
+                <option value="oldest">Date: Oldest</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="historyList" class="history-list history-grid">
+            <div class="empty-history">
+              <div class="empty-history-icon">
+                <i class="bi bi-inbox"></i>
+              </div>
+              <p class="empty-history-text">
+                No scans yet. Start by entering a URL above.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ...existing code... -->
+
+        <!-- Stats Section -->
+        <!-- Stats Section -->
+        <section class="stats-section cyber-analytics-section mt-5">
+          <div class="stats-header">
+            <h3 class="stats-title">
+              <i class="bi bi-graph-up-arrow"></i>
+              Security Statistics
+            </h3>
+            <p class="stats-subtitle">
+              Live cybersecurity analytics and detection overview
+            </p>
+          </div>
+
+          <div class="analytics-dashboard">
+            <!-- LEFT SIDE -->
+            <div class="analytics-panel">
+              <div class="analytics-grid">
+                <div class="analytics-card chart-card">
+                  <div class="card-top">
+                    <div>
+                      <h4>Detection Overview</h4>
+                      <p>Safe, phishing, and suspicious distribution</p>
+                    </div>
+                  </div>
+                  <canvas id="detectionOverviewChart" height="220"></canvas>
+                </div>
+
+                <div class="analytics-card chart-card">
+                  <div class="card-top">
+                    <div>
+                      <h4>Weekly Scan Activity</h4>
+                      <p>Daily scan volume over the last 7 days</p>
+                    </div>
+                  </div>
+                  <canvas id="weeklyScanChart" height="220"></canvas>
+                </div>
+
+                <div class="analytics-card chart-card">
+                  <div class="card-top">
+                    <div>
+                      <h4>Recent Detection Trend</h4>
+                      <p>Latest safe vs phishing detections</p>
+                    </div>
+                  </div>
+                  <canvas id="detectionTrendChart" height="220"></canvas>
+                </div>
+
+                <div class="analytics-card risk-card">
+                  <div class="card-top">
+                    <div>
+                      <h4>Top Risk Categories</h4>
+                      <p>Most common URL risk signals</p>
+                    </div>
+                  </div>
+
+                  <div class="risk-list" id="riskCategoryList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <aside class="stats-panel">
+              <div class="stats-grid stats-card-grid">
+                <div class="col-12">
+                  <div class="stat-card stat-card-total">
+                    <div class="stat-icon">
+                      <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">Total Scans</div>
+                      <div class="stat-value" id="statTotal">0</div>
+                      <div class="stat-subtitle">All recorded scans</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="stat-card stat-card-safe">
+                    <div class="stat-icon">
+                      <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">Safe Websites</div>
+                      <div class="stat-value" id="statLegit">0</div>
+                      <div class="stat-subtitle">Verified safe URLs</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="stat-card stat-card-phishing">
+                    <div class="stat-icon">
+                      <i class="bi bi-exclamation-triangle-fill"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">Phishing Detected</div>
+                      <div class="stat-value" id="statPhishing">0</div>
+                      <div class="stat-subtitle">Blocked threats</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="stat-card stat-card-accuracy">
+                    <div class="stat-icon"><i class="bi bi-bullseye"></i></div>
+                    <div class="stat-content">
+                      <div class="stat-label">Detection Accuracy</div>
+                      <div class="stat-value" id="statAccuracy">--</div>
+                      <div class="stat-subtitle">Model performance</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="stat-card stat-card-today">
+                    <div class="stat-icon">
+                      <i class="bi bi-calendar2-day"></i>
+                    </div>
+                    <div class="stat-content">
+                      <div class="stat-label">Today's Scans</div>
+                      <div class="stat-value" id="statToday">0</div>
+                      <div class="stat-subtitle">Scans completed today</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="stat-card stat-card-confidence">
+                    <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+                    <div class="stat-content">
+                      <div class="stat-label">Average Confidence</div>
+                      <div class="stat-value" id="statAvgConfidence">0%</div>
+                      <div class="stat-subtitle">
+                        Mean prediction confidence
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="security-summary-card">
+                <div class="card-top">
+                  <div>
+                    <h4>Recent Security Summary</h4>
+                    <p>Current system and model status</p>
+                  </div>
+                </div>
+
+                <ul class="security-summary-list" id="securitySummaryList">
+                  <li>✔ System Status : Healthy</li>
+                  <li>✔ Last Scan : 2 minutes ago</li>
+                  <li>✔ Threat Level : Low</li>
+                  <li>✔ Model Accuracy : 97.06%</li>
+                  <li>✔ Extension Status : Connected</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ...existing code... -->
+
+    <!-- Scan Timeline Overlay -->
+    <div
+      id="scanOverlay"
+      class="scan-overlay hidden"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div class="scan-terminal">
+        <div class="scan-terminal-header">
+          <div class="scan-dot red"></div>
+          <div class="scan-dot yellow"></div>
+          <div class="scan-dot green"></div>
+          <span>PhishGuard Antivirus Scan</span>
+        </div>
+
+        <div class="scan-terminal-body">
+          <div class="scan-title">Running security checks...</div>
+
+          <div class="scan-timeline" id="scanTimeline">
+            <div class="scan-step">
+              <span class="scan-step-icon">✔</span>
+              <span class="scan-step-text">Parsing URL</span>
+            </div>
+            <div class="scan-step">
+              <span class="scan-step-icon">✔</span>
+              <span class="scan-step-text">Extracting Features</span>
+            </div>
+            <div class="scan-step">
+              <span class="scan-step-icon">✔</span>
+              <span class="scan-step-text">Running Machine Learning</span>
+            </div>
+            <div class="scan-step">
+              <span class="scan-step-icon">✔</span>
+              <span class="scan-step-text">Threat Analysis</span>
+            </div>
+            <div class="scan-step">
+              <span class="scan-step-icon">✔</span>
+              <span class="scan-step-text">Final Report</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ...existing code... -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
